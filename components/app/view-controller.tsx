@@ -126,6 +126,24 @@ export function ViewController({
     start();
   };
 
+  // "Hey Siri, Jarvis": the Siri Shortcut opens /?call=1, which starts a voice call right away.
+  const autoCalled = useRef(false);
+  useEffect(() => {
+    if (autoCalled.current || isConnected || requestedChat) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('call') !== '1') return;
+    autoCalled.current = true;
+    url.searchParams.delete('call');
+    window.history.replaceState(null, '', url.pathname + url.search);
+    setChatMode('voice');
+    setTextMode(false);
+    Promise.resolve(start()).catch((e) => {
+      // If the phone blocks the mic until a tap, the Start call button is still right there.
+      console.warn('Auto call failed:', e);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const startText = () => {
     setChatMode('text');
     setTextMode(true);
