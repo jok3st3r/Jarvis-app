@@ -7,7 +7,6 @@ import {
 } from 'livekit-server-sdk';
 import { getSavedChat, summarizeChat } from '@/lib/conversations';
 import { redis } from '@/lib/redis';
-import { isTrustedDevice } from '@/lib/trust';
 
 type ConnectionDetails = {
   serverUrl: string;
@@ -61,15 +60,13 @@ export async function POST(req: Request) {
     const cookie = req.headers.get('cookie') ?? '';
     const mode = resume || /(?:^|;\s*)jarvis_mode=text(?:;|$)/.test(cookie) ? 'text' : 'voice';
 
-    // Eli's trusted phone: Jarvis starts this call with private mode already unlocked.
-    const trusted = await isTrustedDevice(cookie);
-
     const participantToken = await createParticipantToken(
       {
         identity: participantIdentity,
         name: participantName,
         metadata: mode,
-        attributes: trusted ? { jarvis_mode: mode, jarvis_trusted: '1' } : { jarvis_mode: mode },
+        // middleware.ts requires the app login to get here, so every session is the signed-in owner.
+        attributes: { jarvis_mode: mode, jarvis_trusted: '1' },
       },
       roomName,
       roomConfig

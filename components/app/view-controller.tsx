@@ -16,7 +16,6 @@ import { HoldToTalk } from '@/components/app/hold-to-talk';
 import { JarvisStatus } from '@/components/app/jarvis-status';
 import { ModelPicker } from '@/components/app/model-picker';
 import { TextChatView, TextToggle } from '@/components/app/text-chat-view';
-import { TrustPhone } from '@/components/app/trust-phone';
 import { WelcomeView } from '@/components/app/welcome-view';
 import { Button } from '@/components/ui/button';
 import type { ChatSummary, SavedChat } from '@/lib/conversations';
@@ -232,8 +231,6 @@ export function ViewController({
           <Button onClick={startNew}>Chat is full · Start a new chat</Button>
         </div>
       )}
-      {/* Trust this phone: stay unlocked here once private mode has been unlocked */}
-      {isConnected && <TrustPhone />}
       {/* Which Claude model Jarvis is using, always visible during a call */}
       {isConnected && !textMode && <ModelPicker />}
     </>
