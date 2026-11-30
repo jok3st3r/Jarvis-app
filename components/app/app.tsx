@@ -61,7 +61,13 @@ export function App({
     [tokenServerId, endpoint]
   );
 
-  const session = useSession(tokenSource, agentName ? { agentName } : undefined);
+  // Jarvis loads his instructions, memories and quests from Notion before he joins, which can take
+  // longer than the starter's default wait. Without this the first call often failed with
+  // "agent did not join" and only a second try worked. Give him a full minute.
+  const session = useSession(tokenSource, {
+    agentConnectTimeoutMilliseconds: 60_000,
+    ...(agentName ? { agentName } : {}),
+  });
   const [textMode, setTextMode] = useState(Boolean(savedChat));
 
   return (
