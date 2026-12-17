@@ -33,7 +33,8 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   // Icons and the app manifest stay public so the phone can show the gold icon before sign-in.
+  // api/morning-text is called by Vercel's 6 AM timer, which can't sign in (see that route for why that's safe).
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|login|api/login|apple-touch-icon|icon-|manifest.webmanifest).*)',
+    '/((?!_next/static|_next/image|favicon.ico|login|api/login|api/morning-text$|apple-touch-icon|icon-|manifest.webmanifest).*)',
   ],
 };
